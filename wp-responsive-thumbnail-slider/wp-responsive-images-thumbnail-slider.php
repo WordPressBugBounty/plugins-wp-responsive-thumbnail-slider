@@ -5,12 +5,12 @@
     Author URI:https://www.i13websolution.com/
     Description: This is beautiful responsive thumbnail image slider plugin for WordPress.Add any number of images from admin panel.
     Author:I Thirteen Web Solution
-    Version:1.1.53
+    Version:1.1.54
     Text Domain:wp-responsive-thumbnail-slider
     Domain Path: /languages
     */
 
-    define( 'RTS_PLUGIN_VERSION', '1.1.53' );
+    define( 'RTS_PLUGIN_VERSION', '1.1.54' );
 
     add_action('admin_menu', 'add_responsive_thumbnail_slider_admin_menu');
     //add_action( 'admin_init', 'my_responsive_thumbnailSlider_admin_init' );

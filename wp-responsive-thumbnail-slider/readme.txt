@@ -4,8 +4,8 @@ Donate link: https://www.i13websolution.com/product/wordpress-responsive-thumbna
 Tags: responsive slider, thumbnail slider, thumbnail carousel, image slider, gutenberg block
 Requires at least: 3.5
 Tested up to: 7.1
-Version: 1.1.53
-Stable tag: 1.1.53
+Version: 1.1.54
+Stable tag: 1.1.54
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
