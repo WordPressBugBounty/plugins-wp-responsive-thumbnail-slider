@@ -5,12 +5,12 @@
     Author URI:https://www.i13websolution.com/
     Description: This is beautiful responsive thumbnail image slider plugin for WordPress.Add any number of images from admin panel.
     Author:I Thirteen Web Solution
-    Version:1.1.54
+    Version:1.1.55
     Text Domain:wp-responsive-thumbnail-slider
     Domain Path: /languages
     */
 
-    define( 'RTS_PLUGIN_VERSION', '1.1.54' );
+    define( 'RTS_PLUGIN_VERSION', '1.1.55' );
 
     add_action('admin_menu', 'add_responsive_thumbnail_slider_admin_menu');
     //add_action( 'admin_init', 'my_responsive_thumbnailSlider_admin_init' );
@@ -416,9 +416,9 @@ function rts_responsive_thumbnail_slider_remove_access_capabilities(){
         
          if (!is_admin()) {                                                       
              
-            wp_register_style( 'images-responsive-thumbnail-slider-style', plugins_url('/css/images-responsive-thumbnail-slider-style.css', __FILE__),array(),'1.1.54' );
+            wp_register_style( 'images-responsive-thumbnail-slider-style', plugins_url('/css/images-responsive-thumbnail-slider-style.css', __FILE__),array(),'1.1.55' );
             wp_register_script('images-responsive-thumbnail-slider-jc',plugins_url('/js/images-responsive-thumbnail-slider-jc.js', __FILE__),array(),'1.1.7');
-            wp_register_style( 'rts-modern-slider-style', plugins_url('/css/rts-modern-slider.css', __FILE__),array(),'1.1.54' );
+            wp_register_style( 'rts-modern-slider-style', plugins_url('/css/rts-modern-slider.css', __FILE__),array(),'1.1.55' );
             wp_register_script('rts-modern-slider',plugins_url('/js/rts-modern-slider.js', __FILE__),array(),'1.1.15',true);
 
             wp_register_style( 'rts-divi-fix', plugins_url( '/css/rts-divi-fix.css', __FILE__ ), array(), '1.1.30' );
@@ -742,7 +742,7 @@ function rts_responsive_thumbnail_slider_remove_access_capabilities(){
       wp_enqueue_style('images-responsive-thumbnail-slider-style',$url.'css/images-responsive-thumbnail-slider-style.css');
       wp_enqueue_style( 'admin-css-resp-slider', plugins_url('/css/admin-css.css', __FILE__) );
       wp_enqueue_script( 'rts-modern-slider', $url.'js/rts-modern-slider.js', array(), '1.1.15', true );
-      wp_enqueue_style( 'rts-modern-slider-style', $url.'css/rts-modern-slider.css', array(), '1.1.54' );
+      wp_enqueue_style( 'rts-modern-slider-style', $url.'css/rts-modern-slider.css', array(), '1.1.55' );
       wp_enqueue_script( 'rts-lightbox', $url.'js/rts-lightbox.js', array(), '1.1.46', true );
       wp_enqueue_style( 'rts-lightbox', $url.'css/rts-lightbox.css', array(), '1.1.46' );
       responsive_thumbnail_slider_admin_scripts_init();
@@ -3081,7 +3081,7 @@ function responsivepreviewSliderAdmin(){
        $engine = isset($settings['slider_engine']) ? $settings['slider_engine'] : 'legacy';
        if($engine === 'modern'){
             $modern_output = rts_render_modern_slider_output($settings);
-            return '<!-- print_responsive_thumbnail_slider_func -->'.$modern_output.'<!-- end print_responsive_thumbnail_slider_func -->';
+            return '<!-- print_responsive_thumbnail_slider_func:' . writ_marker_token() . ' -->' . $modern_output . '<!-- end print_responsive_thumbnail_slider_func:' . writ_marker_token() . ' -->';
        }
        
        $uploads = wp_upload_dir();
@@ -3103,7 +3103,7 @@ function responsivepreviewSliderAdmin(){
        }
        
        ob_start();
- ?><!-- print_responsive_thumbnail_slider_func --><style type='text/css' >
+ ?><!-- print_responsive_thumbnail_slider_func:<?php echo esc_attr( writ_marker_token() ); ?> --><style type='text/css' >
 .bx-wrapper .bx-viewport {
           background: none repeat scroll 0 0 <?php echo $settings['scollerBackground']; ?> !important;
           border: 0px none !important;
@@ -3598,38 +3598,43 @@ function responsivepreviewSliderAdmin(){
                                 
               
             
-            </script><!-- end print_responsive_thumbnail_slider_func --><?php
+            </script><!-- end print_responsive_thumbnail_slider_func:<?php echo esc_attr( writ_marker_token() ); ?> --><?php
        $output = ob_get_clean();
        return $output;
    }
    
-  function writ_remove_extra_p_tags($content){
+  function writ_remove_extra_p_tags( $content ) {
 
-        if(strpos($content, 'print_responsive_thumbnail_slider_func')!==false){
-        
-            
-            $pattern = "/<!-- print_responsive_thumbnail_slider_func -->(.*)<!-- end print_responsive_thumbnail_slider_func -->/Uis"; 
-            $content = preg_replace_callback($pattern, function($matches) {
-
-
-               $altered = str_replace("<p>","",$matches[1]);
-               $altered = str_replace("</p>","",$altered);
-              
-                $altered=str_replace("&#038;","&",$altered);
-                $altered=str_replace("&#8221;",'"',$altered);
-              
-
-              return @str_replace($matches[1], $altered, $matches[0]);
-            }, $content);
-
-              
-            
+        if ( ! is_string( $content ) || '' === $content ) {
+            return $content;
         }
-        
-        $content = str_replace("<p><!-- print_responsive_thumbnail_slider_func -->","<!-- print_responsive_thumbnail_slider_func -->",$content);
-        $content = str_replace("<!-- end print_responsive_thumbnail_slider_func --></p>","<!-- end print_responsive_thumbnail_slider_func -->",$content);
-        
-        
+
+        $token = writ_marker_token();
+        $start = '<!-- print_responsive_thumbnail_slider_func:' . $token . ' -->';
+        $end   = '<!-- end print_responsive_thumbnail_slider_func:' . $token . ' -->';
+
+        // Only our own (token-signed) output is ever rewritten.
+        if ( false === strpos( $content, $start ) ) {
+            return $content;
+        }
+
+        $pattern = '/' . preg_quote( $start, '/' ) . '(.*)' . preg_quote( $end, '/' ) . '/Uis';
+        $content = preg_replace_callback(
+            $pattern,
+            function ( $matches ) use ( $start, $end ) {
+                $altered = str_replace( array( '<p>', '</p>' ), '', $matches[1] );
+                // Safe: turning &#038; into & can never create a quote or tag delimiter.
+                $altered = str_replace( '&#038;', '&', $altered );
+                // NOTE: &#8221; is intentionally NOT decoded any more. Decoding entities
+                // inside already-escaped markup lets attribute values break out (XSS).
+                return $start . $altered . $end;
+            },
+            $content
+        );
+
+        $content = str_replace( '<p>' . $start, $start, $content );
+        $content = str_replace( $end . '</p>', $end, $content );
+
         return $content;
   }
   
@@ -3720,11 +3725,33 @@ function responsivepreviewSliderAdmin(){
 
 
 
-function i13_th_modify_render_block_defaults($block_content, $block) { 
+if ( ! function_exists( 'writ_marker_token' ) ) {
+    /**
+     * Random token for this request. The slider's marker comments carry it, so
+     * markers typed into comments or post content can never match.
+     */
+    function writ_marker_token() {
+        static $token = null;
+        if ( null === $token ) {
+            try {
+                $token = bin2hex( random_bytes( 16 ) );
+            } catch ( Exception $e ) {
+                $token = wp_generate_password( 32, false, false );
+            }
+        }
+        return $token;
+    }
+}
 
-    $block_content=writ_remove_extra_p_tags($block_content);
-    return $block_content; 
+function i13_th_modify_render_block_defaults( $block_content, $block ) {
 
+    // Never touch comment output (comment template, author name/link, content...).
+    if ( is_array( $block ) && ! empty( $block['blockName'] )
+        && ( 0 === strpos( $block['blockName'], 'core/comment' ) || 0 === strpos( $block['blockName'], 'core/post-comments' ) ) ) {
+        return $block_content;
+    }
+
+    return writ_remove_extra_p_tags( $block_content );
 }
 
 // add the filter

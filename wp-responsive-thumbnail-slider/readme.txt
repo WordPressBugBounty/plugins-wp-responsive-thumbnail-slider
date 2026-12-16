@@ -3,9 +3,9 @@ Contributors: nik00726
 Donate link: https://www.i13websolution.com/product/wordpress-responsive-thumbnail-html-slider-pro/
 Tags: responsive slider, thumbnail slider, thumbnail carousel, image slider, gutenberg block
 Requires at least: 3.5
-Tested up to: 7.1
-Version: 1.1.54
-Stable tag: 1.1.54
+Tested up to: 7.2
+Version: 1.1.55
+Stable tag: 1.1.55
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,12 @@ This plugin is free for everyone! Since it's released under the GPL, you can use
 
 
 == Changelog ==
+
+
+= 1.1.55 =
+
+* Security fix: Resolved an unauthenticated Stored Cross-Site Scripting (XSS) issue in the content cleanup filter (render_block / the_content / widget_text_content), reported via Wordfence. The filter now only processes the plugin's own slider output (signed with a per-request random marker), never touches comment blocks, and no longer decodes HTML entities inside already-escaped markup. All users should update immediately.
+* Tested with WordPress 7.2
 
 
 = 1.1.54 =
